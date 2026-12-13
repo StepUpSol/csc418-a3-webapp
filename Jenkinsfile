@@ -40,7 +40,7 @@ pipeline {
                     docker compose up -d --build
                     echo "Waiting for app to be reachable..."
                     for i in $(seq 1 30); do
-                      code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/ || echo 000)
+                      code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8088/ || echo 000)
                       if [ "$code" = "200" ]; then echo "App is up (HTTP 200)"; break; fi
                       sleep 2
                     done
@@ -58,7 +58,7 @@ pipeline {
                     mkdir -p test-reports
                     docker run --rm \
                       --network host \
-                      -e APP_URL=http://localhost:8080 \
+                      -e APP_URL=http://localhost:8088 \
                       -v "$(pwd)/test-reports":/app/reports \
                       csc418-a3-tests:latest \
                       > test-reports/output.log 2>&1 \
