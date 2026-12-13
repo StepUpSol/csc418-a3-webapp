@@ -1,0 +1,36 @@
+services:
+  db:
+    build:
+      context: .
+      dockerfile: db.Dockerfile
+    container_name: a3-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: devopsterminal
+    networks: [a3net]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: a3-web
+    environment:
+      DB_HOST: db:3306
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: devopsterminal
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [a3net]
+
+networks:
+  a3net:
+    driver: bridge
